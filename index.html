@@ -144,18 +144,32 @@
     let started = false, ended = false, startAt = 0, lastFrame = 0, raf = 0;
     let score = 0, combo = 0, maxCombo = 0, health = 100, judged = 0, goodCount = 0, perfectCount = 0, missCount = 0;
     let feedback = '', feedbackUntil = 0, audio = null, nextBeat = 0;
+    function shuffledLanes() {
+      const lanes=[0,1,2,3];
+      for(let i=lanes.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [lanes[i],lanes[j]]=[lanes[j],lanes[i]];
+      }
+      return lanes;
+    }
     function makeChart() {
       notes = [];
       const selectedDifficulty=document.getElementById('difficulty').value;
+      let previousPattern=-1;
       for(let bar=0;bar<32;bar++){
-        const pattern=activeSong.patterns[bar%activeSong.patterns.length];
+        let patternIndex=Math.floor(Math.random()*activeSong.patterns.length);
+        if(activeSong.patterns.length>1&&patternIndex===previousPattern)
+          patternIndex=(patternIndex+1+Math.floor(Math.random()*(activeSong.patterns.length-1)))%activeSong.patterns.length;
+        previousPattern=patternIndex;
+        const pattern=activeSong.patterns[patternIndex];
+        const laneMap=shuffledLanes();
         for(const [beat,lane] of pattern){
           if(selectedDifficulty==='easy'&&!Number.isInteger(beat))continue;
-          notes.push({t:(bar*4+beat)*beatMs,lane,done:false});
+          notes.push({t:(bar*4+beat)*beatMs,lane:laneMap[lane],done:false});
         }
         if(selectedDifficulty==='hard'){
-          notes.push({t:(bar*4+.5)*beatMs,lane:(bar+1)%4,done:false});
-          if(bar%2===0)notes.push({t:(bar*4+2.5)*beatMs,lane:(bar+3)%4,done:false});
+          if(!pattern.some(([beat])=>beat===.5))notes.push({t:(bar*4+.5)*beatMs,lane:laneMap[Math.floor(Math.random()*4)],done:false});
+          if(bar%2===0&&!pattern.some(([beat])=>beat===2.5))notes.push({t:(bar*4+2.5)*beatMs,lane:laneMap[Math.floor(Math.random()*4)],done:false});
         }
       }
       notes.sort((a,b)=>a.t-b.t);
