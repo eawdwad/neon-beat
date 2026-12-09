@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b18" />
+  <title>NEON BEAT — 프로젝트 소개</title>
+  <style>
+    :root {
+      --bg:#090b18; --panel:#15182b; --muted:#a7abc4; --white:#f7f8ff;
+      --cyan:#65f1ff; --pink:#ff65c8; --violet:#a787ff; --yellow:#ffdc7a;
+    }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; }
+    body {
+      color:var(--white); font-family:"Segoe UI","Malgun Gothic",sans-serif;
+      background:radial-gradient(ellipse at 76% 18%,#30204e 0,transparent 34%),
+                 radial-gradient(ellipse at 10% 100%,#102942 0,transparent 40%),var(--bg);
+    }
+    button,a { font:inherit; }
+    .deck { position:relative; width:100%; height:100%; isolation:isolate; }
+    .ambient {
+      position:absolute; z-index:-1; width:38vw; aspect-ratio:1; border-radius:50%;
+      filter:blur(90px); opacity:.12; background:#865bff; left:-12vw; top:25vh;
+      animation:float 12s ease-in-out infinite alternate;
+    }
+    .ambient.two { width:28vw; left:auto; right:-10vw; top:62vh; background:#37e6ed; animation-delay:-4s; }
+    .topbar { position:absolute; z-index:5; top:0; left:0; right:0; height:58px; padding:0 4.5vw; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #ffffff12; background:#090b1870; backdrop-filter:blur(12px); }
+    .brand { display:flex; gap:10px; align-items:center; font-size:12px; font-weight:800; letter-spacing:.16em; color:#dfe5ff; }
+    .brand-mark { display:grid; place-items:center; width:25px; height:25px; border:1px solid #65f1ff88; border-radius:8px; color:var(--cyan); box-shadow:0 0 15px #65f1ff33; }
+    .top-actions { display:flex; align-items:center; gap:10px; }
+    .top-actions a,.icon-button { padding:7px 11px; border:1px solid #ffffff20; border-radius:9px; color:#d9dcf2; background:#ffffff08; text-decoration:none; font-size:12px; cursor:pointer; transition:.2s; }
+    .top-actions a:hover,.icon-button:hover { border-color:#65f1ff88; color:#fff; background:#65f1ff12; }
+    .progress-track { position:absolute; z-index:7; top:57px; left:0; right:0; height:2px; background:#ffffff12; }
+    .progress { height:100%; width:14.285%; background:linear-gradient(90deg,var(--cyan),var(--pink)); box-shadow:0 0 12px #65f1ff; transition:width .45s cubic-bezier(.2,.8,.2,1); }
+    .slides { position:absolute; inset:59px 0 67px; }
+    .slide { position:absolute; inset:0; padding:5.5vh 8vw 4vh; display:none; overflow:auto; align-items:center; }
+    .slide.active { display:flex; animation:slideIn .55s cubic-bezier(.2,.8,.2,1) both; }
+    .content { width:min(100%,1200px); margin:auto; }
+    .eyebrow { display:flex; align-items:center; gap:10px; margin:0 0 17px; color:var(--cyan); font-size:12px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
+    .eyebrow:before { content:""; width:26px; height:1px; background:currentColor; box-shadow:0 0 8px currentColor; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { margin-bottom:17px; font-size:clamp(54px,9vw,116px); line-height:.92; letter-spacing:-.065em; }
+    h2 { margin-bottom:16px; font-size:clamp(34px,5.1vw,65px); line-height:1.04; letter-spacing:-.045em; }
+    .gradient-text { color:transparent; background:linear-gradient(100deg,#fff 8%,#a7f8ff 48%,#c19aff 88%); background-clip:text; -webkit-background-clip:text; }
+    .lead { max-width:660px; color:#c2c5dc; font-size:clamp(17px,2.1vw,24px); line-height:1.65; }
+    .muted { color:var(--muted); }
+    .cover-grid { display:grid; grid-template-columns:1.08fr .92fr; align-items:center; gap:4vw; }
+    .cover-art { position:relative; min-height:410px; display:grid; place-items:center; }
+    .cover-shot { width:min(78%,430px); transform:rotate(2.5deg); border:1px solid #a18aff80; border-radius:18px; box-shadow:0 30px 80px #0009,0 0 50px #a787ff22; animation:shotFloat 5s ease-in-out infinite; }
+    .cover-shot img { display:block; width:100%; border-radius:17px; }
+    .float-chip { position:absolute; display:flex; align-items:center; gap:8px; padding:10px 13px; border:1px solid #ffffff22; border-radius:12px; background:#15182be8; box-shadow:0 10px 35px #0007; font-size:13px; animation:float 4s ease-in-out infinite alternate; }
+    .float-chip.one { top:16%; right:1%; color:#a9faff; }
+    .float-chip.two { left:0; bottom:18%; color:#ffabd9; animation-delay:-2s; }
+    .float-chip b { color:#fff; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+    .cta { display:inline-flex; align-items:center; gap:10px; padding:13px 18px; border:1px solid #ffffff24; border-radius:11px; color:#fff; background:#ffffff0b; text-decoration:none; font-weight:700; transition:transform .2s,border-color .2s,background .2s; }
+    .cta.primary { border-color:#7cf6f2; color:#081018; background:linear-gradient(100deg,#81f5e9,#b2f89e); box-shadow:0 8px 26px #65f1ff20; }
+    .cta:hover { transform:translateY(-3px); border-color:var(--cyan); }
+    .cols { display:grid; grid-template-columns:1fr 1fr; gap:5vw; align-items:center; }
+    .game-frame { overflow:hidden; border:1px solid #7365a7; border-radius:14px; background:#121529; box-shadow:0 24px 70px #0008,0 0 30px #8f69ff1c; transform:perspective(1000px) rotateY(4deg); }
+    .game-frame img { display:block; width:100%; }
+    .caption { padding:10px 13px; border-top:1px solid #ffffff12; color:#aeb1cc; font-size:12px; }
+    .feature-list { display:grid; gap:12px; margin-top:24px; }
+    .feature { display:flex; gap:13px; align-items:flex-start; padding:14px; border:1px solid #ffffff14; border-radius:13px; background:#ffffff06; transition:transform .25s,border-color .25s; }
+    .feature:hover { transform:translateX(5px); border-color:#65f1ff55; }
+    .feature-icon { flex:0 0 34px; display:grid; place-items:center; height:34px; border-radius:10px; color:var(--cyan); background:#65f1ff12; font-size:17px; }
+    .feature h3 { margin:0 0 4px; font-size:16px; }
+    .feature p { margin:0; color:var(--muted); font-size:13px; line-height:1.55; }
+    .three-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:32px; }
+    .reason-card { min-height:205px; padding:22px; border:1px solid #ffffff18; border-radius:17px; background:linear-gradient(145deg,#ffffff0b,#ffffff03); transition:transform .3s,border-color .3s,background .3s; }
+    .reason-card:hover { transform:translateY(-7px); border-color:#a787ff88; background:linear-gradient(145deg,#a787ff17,#65f1ff08); }
+    .reason-card .number { color:var(--pink); font-size:12px; font-weight:800; letter-spacing:.16em; }
+    .reason-card h3 { margin:18px 0 9px; font-size:21px; }
+    .reason-card p { color:var(--muted); font-size:14px; line-height:1.65; }
+    .quote { margin-top:24px; padding:17px 20px; border-left:3px solid var(--cyan); border-radius:0 12px 12px 0; color:#e4eaff; background:#65f1ff0b; font-size:16px; }
+    .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:38px; position:relative; }
+    .steps:before { position:absolute; content:""; height:1px; top:24px; left:8%; right:8%; background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink)); opacity:.6; }
+    .step { position:relative; z-index:1; }
+    .step-dot { display:grid; place-items:center; width:48px; height:48px; border:1px solid #76f4ff88; border-radius:50%; color:var(--cyan); background:#101428; box-shadow:0 0 22px #65f1ff24; font-weight:800; }
+    .step h3 { margin:17px 0 7px; font-size:17px; }
+    .step p { max-width:185px; color:var(--muted); font-size:13px; line-height:1.6; }
+    .demo-board { position:relative; height:205px; margin-top:30px; overflow:hidden; border:1px solid #ffffff1c; border-radius:15px; background:repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 25%),linear-gradient(#15182d,#0b0e1d); }
+    .demo-line { position:absolute; left:0; right:0; bottom:32px; height:2px; background:linear-gradient(90deg,transparent,var(--cyan),var(--pink),transparent); box-shadow:0 0 16px #65f1ff; }
+    .demo-note { position:absolute; top:-35px; width:48px; height:15px; border-radius:9px; background:var(--note); box-shadow:0 0 20px var(--note); animation:fall 2.8s linear infinite; }
+    .demo-note:nth-child(1){left:14%;--note:#65f1ff;animation-delay:-.2s}.demo-note:nth-child(2){left:38%;--note:#b88aff;animation-delay:-1.5s}.demo-note:nth-child(3){left:63%;--note:#ff65c8;animation-delay:-.9s}.demo-note:nth-child(4){left:83%;--note:#ffdc7a;animation-delay:-2.2s}
+    .demo-key { position:absolute; bottom:8px; width:48px; text-align:center; color:#ccd0e9; font-size:12px; }
+    .demo-key:nth-last-child(4){left:14%}.demo-key:nth-last-child(3){left:38%}.demo-key:nth-last-child(2){left:63%}.demo-key:nth-last-child(1){left:83%}
+    .when-layout { display:grid; grid-template-columns:.85fr 1.15fr; align-items:center; gap:5vw; }
+    .when-callout { padding:26px; border:1px solid #ffdc7a50; border-radius:17px; background:linear-gradient(145deg,#ffdc7a12,#ff65c808); }
+    .when-callout .big { display:block; margin-bottom:12px; color:var(--yellow); font-size:clamp(32px,5vw,58px); font-weight:900; letter-spacing:-.05em; }
+    .when-callout p { margin:0; color:#d3d4e8; line-height:1.65; }
+    .song-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:11px; }
+    .song-card { min-height:154px; padding:17px 14px; border:1px solid #ffffff19; border-radius:15px; background:#ffffff07; }
+    .song-card .emoji { display:block; margin-bottom:17px; font-size:25px; }
+    .song-card b { display:block; margin-bottom:7px; font-size:14px; }
+    .song-card small { color:var(--muted); font-size:12px; line-height:1.4; }
+    .when-foot { margin-top:16px; color:#9fa4c0; font-size:12px; }
+    .principle-grid { display:grid; grid-template-columns:1.2fr .8fr; gap:4vw; align-items:center; }
+    .principles { display:grid; gap:11px; }
+    .principle { display:grid; grid-template-columns:40px 1fr; gap:13px; padding:15px; border:1px solid #ffffff14; border-radius:13px; background:#ffffff06; }
+    .principle .index { color:var(--pink); font-weight:900; }
+    .principle b { display:block; margin-bottom:4px; }
+    .principle span { color:var(--muted); font-size:13px; line-height:1.5; }
+    .stat-ring { display:grid; place-items:center; width:min(29vw,270px); aspect-ratio:1; margin:auto; border:1px solid #a787ff55; border-radius:50%; background:radial-gradient(circle,#a787ff18 0 48%,transparent 49%),conic-gradient(from -45deg,#65f1ff,#a787ff,#ff65c8,#65f1ff); padding:2px; box-shadow:0 0 55px #a787ff20; animation:ringGlow 5s ease-in-out infinite alternate; }
+    .stat-ring-inner { display:grid; place-content:center; width:100%; height:100%; border:1px solid #ffffff14; border-radius:50%; background:#101327; text-align:center; }
+    .stat-ring strong { font-size:45px; color:var(--cyan); }
+    .stat-ring span { color:var(--muted); font-size:12px; letter-spacing:.15em; }
+    .closing { text-align:center; }
+    .closing h2 { margin-left:auto; margin-right:auto; max-width:850px; font-size:clamp(42px,7vw,86px); }
+    .closing .lead { margin-left:auto; margin-right:auto; }
+    .closing .cta-row { justify-content:center; }
+    .closing-shot { width:min(45vw,470px); margin:27px auto 0; border:1px solid #8274b5; border-radius:14px; box-shadow:0 20px 60px #0009; transform:perspective(900px) rotateX(5deg); }
+    .closing-shot img { display:block; width:100%; border-radius:13px; }
+    .bottombar { position:absolute; z-index:5; bottom:0; left:0; right:0; height:67px; padding:0 4.5vw; display:flex; align-items:center; justify-content:space-between; border-top:1px solid #ffffff12; background:#090b187a; backdrop-filter:blur(12px); }
+    .slide-count { color:#989db9; font:12px ui-monospace,monospace; }
+    .nav { display:flex; align-items:center; gap:9px; }
+    .nav button { display:grid; place-items:center; width:38px; height:38px; border:1px solid #ffffff25; border-radius:11px; color:#fff; background:#ffffff08; cursor:pointer; transition:.2s; }
+    .nav button:hover { border-color:var(--cyan); background:#65f1ff12; transform:translateY(-2px); }
+    .dots { display:flex; gap:6px; margin:0 7px; }
+    .dots button { width:7px; height:7px; padding:0; border:0; border-radius:99px; background:#ffffff38; cursor:pointer; transition:width .25s,background .25s; }
+    .dots button.active { width:22px; background:var(--cyan); box-shadow:0 0 10px #65f1ff; }
+    .hint { color:#777d9c; font-size:11px; }
+    .reveal { opacity:0; transform:translateY(18px); }
+    .active .reveal { animation:reveal .65s cubic-bezier(.2,.8,.2,1) forwards; }
+    .active .reveal.d1 { animation-delay:.08s }.active .reveal.d2 { animation-delay:.17s }.active .reveal.d3 { animation-delay:.26s }.active .reveal.d4 { animation-delay:.35s }
+    @keyframes slideIn { from{opacity:0;transform:translateY(14px) scale(.99)} to{opacity:1;transform:translateY(0) scale(1)} }
+    @keyframes reveal { to{opacity:1;transform:translateY(0)} }
+    @keyframes fall { 0%{transform:translateY(0);opacity:0} 10%{opacity:1} 90%{opacity:1} 100%{transform:translateY(245px);opacity:0} }
+    @keyframes float { to{transform:translate3d(0,-15px,0)} }
+    @keyframes shotFloat { 0%,100%{transform:rotate(2.5deg) translateY(0)} 50%{transform:rotate(1deg) translateY(-9px)} }
+    @keyframes ringGlow { to{filter:hue-rotate(32deg);box-shadow:0 0 75px #65f1ff35} }
+    @media(max-width:760px) {
+      .topbar{height:51px;padding:0 17px}.progress-track{top:50px}.slides{inset:52px 0 60px}
+      .slide{padding:4vh 6vw 3vh}.bottombar{height:60px;padding:0 16px}.hint{display:none}
+      .cover-grid,.cols,.when-layout,.principle-grid{grid-template-columns:1fr;gap:20px}
+      .cover-grid{align-content:center}.cover-art{display:none}.three-cards{gap:8px;margin-top:22px}
+      .reason-card{min-height:0;padding:15px}.reason-card h3{font-size:16px;margin:12px 0 6px}.reason-card p{font-size:12px}
+      .when-layout{align-content:center}.when-callout{padding:18px}.song-card{min-height:130px;padding:12px 9px}
+      .song-card b{font-size:12px}.song-card small{font-size:10px}.stat-ring{display:none}
+      .steps{gap:7px;margin-top:25px}.step-dot{width:38px;height:38px}.steps:before{top:19px}
+      .step h3{font-size:14px;margin:12px 0 5px}.step p{font-size:11px}
+      .game-frame{max-width:480px;margin:auto}.feature-list{gap:8px;margin-top:16px}.feature{padding:10px}
+      .demo-board{height:145px;margin-top:20px}.closing-shot{width:min(72vw,420px)}
+      .closing h2{font-size:clamp(38px,10vw,62px)}
+    }
+    @media(max-width:480px) {
+      .brand{font-size:10px}.top-actions a{font-size:10px;padding:6px 8px}
+      .slide{padding-left:5vw;padding-right:5vw}.eyebrow{font-size:10px;margin-bottom:12px}
+      .three-cards{grid-template-columns:1fr}.reason-card{display:grid;grid-template-columns:33px 1fr;column-gap:9px}
+      .reason-card .number{grid-row:span 2}.reason-card h3{margin:0 0 4px}.reason-card p{grid-column:2}
+      .steps{grid-template-columns:repeat(2,1fr);row-gap:16px}.steps:before{display:none}
+      .song-cards{gap:6px}.song-card .emoji{font-size:20px;margin-bottom:10px}
+      .nav{gap:5px}.nav button{width:34px;height:34px}.dots{gap:4px;margin:0 3px}
+      .closing-shot{width:min(85vw,400px)}
+    }
+    @media(max-height:720px) and (min-width:761px) {
+      .slide{padding-top:2vh;padding-bottom:1.5vh}
+      .eyebrow{margin-bottom:9px}
+      h2{margin-bottom:10px;font-size:clamp(30px,4.6vw,54px)}
+      .lead{font-size:17px;line-height:1.45}
+      .cols{gap:3vw}
+      .feature-list{gap:7px;margin-top:14px}
+      .feature{padding:9px}
+      .feature-icon{flex-basis:30px;height:30px}
+      .feature h3{font-size:14px}
+      .feature p{font-size:11px}
+      .reason-card{min-height:175px;padding:18px}
+      .steps{margin-top:25px}
+      .demo-board{height:165px;margin-top:20px}
+      .closing-shot{width:min(35vw,380px);margin-top:16px}
+    }
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="NEON BEAT 프로젝트 발표">
+    <div class="ambient"></div><div class="ambient two"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">N</span> PROJECT STORY <span style="color:#666b88">/</span> NEON BEAT</div>
+      <div class="top-actions">
+        <a href="./index.html" target="_blank" rel="noreferrer">게임 열기 ↗</a>
+        <button class="icon-button" id="fullscreen" aria-label="전체 화면">⛶</button>
+      </div>
+    </header>
+    <div class="progress-track"><div class="progress" id="progress"></div></div>
+    <div class="slides" id="slides">
+      <section class="slide active" aria-label="표지">
+        <div class="content cover-grid">
+          <div>
+            <p class="eyebrow reveal">WHAT · WHY · WHEN</p>
+            <h1 class="gradient-text reveal d1">NEON<br>BEAT</h1>
+            <p class="lead reveal d2">리듬을 보고, 듣고, 입력하는<br><strong style="color:#fff">4레인 브라우저 리듬 게임</strong></p>
+            <div class="cta-row reveal d3">
+              <a class="cta primary" href="./index.html" target="_blank" rel="noreferrer">게임 플레이 <span>↗</span></a>
+              <a class="cta" href="https://github.com/eawdwad/neon-beat" target="_blank" rel="noreferrer">GitHub 저장소</a>
+            </div>
+          </div>
+          <div class="cover-art">
+            <div class="cover-shot"><img src="./assets/neon-beat-game.png" alt="네온 비트 시작 화면 실제 캡처" /></div>
+            <div class="float-chip one">🎵 <b>3곡</b> · 고유 패턴</div>
+            <div class="float-chip two">⌨️ D · F · J · K</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" aria-label="What 프로젝트 소개">
+        <div class="content cols">
+          <div class="reveal">
+            <p class="eyebrow">01 / WHAT</p>
+            <h2>무엇을<br><span class="gradient-text">만들었나요?</span></h2>
+            <p class="lead">설치 없이 브라우저에서 바로 즐기는<br>4레인 리듬 게임입니다.</p>
+            <div class="feature-list">
+              <article class="feature"><span class="feature-icon">🎼</span><div><h3>곡마다 다른 플레이</h3><p>세 곡의 고유 리듬, 타일 패턴, 색상과 BPM</p></div></article>
+              <article class="feature"><span class="feature-icon">🎚️</span><div><h3>세 가지 난이도</h3><p>쉬움·보통·어려움으로 속도와 판정 범위를 조절</p></div></article>
+              <article class="feature"><span class="feature-icon">📱</span><div><h3>키보드와 터치</h3><p>PC는 D·F·J·K, 모바일은 화면 버튼으로 입력</p></div></article>
+            </div>
+          </div>
+          <figure class="game-frame reveal d2">
+            <img src="./assets/neon-beat-game.png" alt="실제 네온 비트 게임 화면과 곡·난이도 선택 메뉴" />
+            <figcaption class="caption">실제 게임 화면 캡처 · 곡과 난이도를 선택해 시작</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" aria-label="Why 만든 이유">
+        <div class="content">
+          <p class="eyebrow reveal">02 / WHY</p>
+          <h2 class="reveal d1">왜 만들었나요?</h2>
+          <p class="lead reveal d2">리듬 게임의 재미는 살리고, 시작을 가볍게 만들고 싶었습니다.</p>
+          <div class="three-cards">
+            <article class="reason-card reveal d1"><span class="number">01 — 접근성</span><h3>설치 없이 바로</h3><p>앱 설치나 계정 생성 없이 링크를 열고 곧바로 플레이합니다.</p></article>
+            <article class="reason-card reveal d2"><span class="number">02 — 명확한 피드백</span><h3>누르면 바로 알기</h3><p>PERFECT·GOOD·MISS 판정으로 입력 결과를 즉시 보여줍니다.</p></article>
+            <article class="reason-card reveal d3"><span class="number">03 — 다시 도전</span><h3>매번 새 타일 배치</h3><p>곡의 리듬 정체성은 유지하면서 판마다 노트 배치를 섞습니다.</p></article>
+          </div>
+          <div class="quote reveal d4">핵심 질문: “잠깐의 여유 시간에도, 설명 없이 바로 즐길 수 있을까?”</div>
+        </div>
+      </section>
+
+      <section class="slide" aria-label="플레이 방법">
+        <div class="content">
+          <p class="eyebrow reveal">HOW IT WORKS</p>
+          <h2 class="reveal d1">보고 → 기다리고 → 입력!</h2>
+          <p class="lead reveal d2">타일이 판정선에 닿는 순간, 알맞은 레인의 키를 누르세요.</p>
+          <div class="steps">
+            <article class="step reveal d1"><div class="step-dot">01</div><h3>곡과 난이도</h3><p>내게 맞는 곡과 속도를 고릅니다.</p></article>
+            <article class="step reveal d2"><div class="step-dot">02</div><h3>타일을 확인</h3><p>4개 레인 중 어디로 내려오는지 봅니다.</p></article>
+            <article class="step reveal d3"><div class="step-dot">03</div><h3>판정선에 입력</h3><p>D·F·J·K 또는 터치 버튼을 누릅니다.</p></article>
+            <article class="step reveal d4"><div class="step-dot">04</div><h3>점수와 콤보</h3><p>판정을 확인하고 끝까지 완주합니다.</p></article>
+          </div>
+          <div class="demo-board reveal d3" aria-hidden="true">
+            <i class="demo-note"></i><i class="demo-note"></i><i class="demo-note"></i><i class="demo-note"></i><div class="demo-line"></div>
+            <span class="demo-key">D</span><span class="demo-key">F</span><span class="demo-key">J</span><span class="demo-key">K</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" aria-label="When 언제 플레이하나요">
+        <div class="content when-layout">
+          <div class="reveal">
+            <p class="eyebrow">03 / WHEN</p>
+            <h2>언제 즐기면<br><span class="gradient-text">좋을까요?</span></h2>
+            <p class="lead">긴 준비 없이, 짧은 틈에 한 판.</p>
+            <div class="when-callout">
+              <span class="big">잠깐의<br>쉬는 시간</span>
+              <p>수업이나 업무 사이, 이동 중, 집중을 환기하고 싶을 때 브라우저 링크 하나로 시작할 수 있어요.</p>
+            </div>
+          </div>
+          <div class="reveal d2">
+            <p class="eyebrow">3 MOODS · 3 WAYS TO PLAY</p>
+            <div class="song-cards">
+              <article class="song-card"><span class="emoji">✨</span><b>별빛 드라이브</b><small>균형 잡힌 리듬으로 워밍업</small></article>
+              <article class="song-card"><span class="emoji">⚡</span><b>사이버 펄스</b><small>빠른 템포에 도전</small></article>
+              <article class="song-card"><span class="emoji">🌙</span><b>달빛 왈츠</b><small>느긋한 박자로 편안하게</small></article>
+            </div>
+            <p class="when-foot">게임 흐름: 접속 → 곡·난이도 선택 → 한 판 플레이 → 점수 확인 → 다시 도전</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" aria-label="설계 원칙">
+        <div class="content principle-grid">
+          <div>
+            <p class="eyebrow reveal">DESIGN PRINCIPLES</p>
+            <h2 class="reveal d1">쉽게 시작하고,<br><span class="gradient-text">계속 도전하게.</span></h2>
+            <div class="principles">
+              <div class="principle reveal d1"><span class="index">01</span><div><b>낮은 진입 장벽</b><span>정적 HTML 기반. 브라우저만 있으면 실행.</span></div></div>
+              <div class="principle reveal d2"><span class="index">02</span><div><b>반복 플레이의 변화</b><span>곡별 패턴을 바탕으로 매 판 타일 순서와 레인을 무작위화.</span></div></div>
+              <div class="principle reveal d3"><span class="index">03</span><div><b>실수도 학습으로</b><span>MISS는 현재 점수 10% 감점. 체력이 남으면 계속 플레이.</span></div></div>
+            </div>
+          </div>
+          <div class="stat-ring reveal d2"><div class="stat-ring-inner"><strong>0</strong><span>INSTALLS<br>TO START</span></div></div>
+        </div>
+      </section>
+
+      <section class="slide" aria-label="마무리">
+        <div class="content closing">
+          <p class="eyebrow" style="justify-content:center">THANK YOU · LET'S PLAY</p>
+          <h2 class="gradient-text">다음 쉬는 시간,<br>한 판 어때요?</h2>
+          <p class="lead">NEON BEAT — 브라우저에서 만나는 짧고 경쾌한 리듬 챌린지.</p>
+          <div class="cta-row">
+            <a class="cta primary" href="./index.html" target="_blank" rel="noreferrer">지금 플레이하기 ↗</a>
+            <a class="cta" href="https://github.com/eawdwad/neon-beat" target="_blank" rel="noreferrer">소스와 README 보기 ↗</a>
+          </div>
+          <figure class="closing-shot"><img src="./assets/neon-beat-game.png" alt="네온 비트 실제 플레이 화면" /></figure>
+        </div>
+      </section>
+    </div>
+    <footer class="bottombar">
+      <span class="slide-count"><b id="current">01</b> <span style="color:#666b88">/</span> 07</span>
+      <span class="hint">← → 이동 · Space 다음 · F 전체 화면</span>
+      <nav class="nav" aria-label="슬라이드 이동">
+        <button id="prev" aria-label="이전 슬라이드">←</button>
+        <div class="dots" id="dots"></div>
+        <button id="next" aria-label="다음 슬라이드">→</button>
+      </nav>
+    </footer>
+  </main>
+  <script>
+    const slides=[...document.querySelectorAll('.slide')];
+    const progress=document.getElementById('progress');
+    const current=document.getElementById('current');
+    const dots=document.getElementById('dots');
+    let index=0;
+    slides.forEach((_,i)=>{
+      const dot=document.createElement('button');
+      dot.setAttribute('aria-label',`슬라이드 ${i+1}로 이동`);
+      dot.addEventListener('click',()=>show(i));
+      dots.appendChild(dot);
+    });
+    function show(next){
+      index=Math.max(0,Math.min(slides.length-1,next));
+      slides.forEach((slide,i)=>slide.classList.toggle('active',i===index));
+      [...dots.children].forEach((dot,i)=>dot.classList.toggle('active',i===index));
+      current.textContent=String(index+1).padStart(2,'0');
+      progress.style.width=`${(index+1)/slides.length*100}%`;
+      history.replaceState(null,'',`#${index+1}`);
+      document.getElementById('prev').disabled=index===0;
+      document.getElementById('next').disabled=index===slides.length-1;
+    }
+    document.getElementById('prev').addEventListener('click',()=>show(index-1));
+    document.getElementById('next').addEventListener('click',()=>show(index+1));
+    document.getElementById('fullscreen').addEventListener('click',async()=>{
+      if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.();
+      else await document.exitFullscreen?.();
+    });
+    window.addEventListener('keydown',e=>{
+      if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();show(index+1);}
+      if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(index-1);}
+      if(e.key==='Home')show(0);
+      if(e.key==='End')show(slides.length-1);
+      if(e.key.toLowerCase()==='f'&&!e.repeat)document.getElementById('fullscreen').click();
+    });
+    let touchX=0;
+    document.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].screenX},{passive:true});
+    document.addEventListener('touchend',e=>{
+      const delta=e.changedTouches[0].screenX-touchX;
+      if(Math.abs(delta)>65)show(index+(delta<0?1:-1));
+    },{passive:true});
+    const initial=parseInt(location.hash.slice(1),10);
+    show(Number.isFinite(initial)?initial-1:0);
+  </script>
+</body>
+</html>
